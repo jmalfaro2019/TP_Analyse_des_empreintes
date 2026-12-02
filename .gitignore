@@ -2,12 +2,7 @@ HUMAPS_donnees/
 
 # Entorno virtual
 .venv/
-venv/
 
-# Python
-__pycache__/
-*.py[cod]
+/salidas
+/docs
 
-# Jupyter
-.ipynb_checkpoints/
-best_cnn1d.pt
