@@ -7,4 +7,4 @@ HUMAPS_donnees/
 /docs
 /graficos
 
-.dvc/config
+.dvc/config.local
