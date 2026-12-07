@@ -32,10 +32,10 @@ docs/               ← PDFs del curso (no versionados)
 - 32 sujetos (S01–S32), 31 actividades (`Standing in T-pose` incluida), ~10 secuencias por sujeto (S13 tiene 9) = 319 secuencias.
 - **Secuencia** = bloque de grabación (~150 s) donde el sujeto hace TODAS las actividades una vez. ¡No es una actividad!
 - Cada actividad se repite ~10 veces por sujeto: una por secuencia. Cada secuencia trae su propio reloj (Time 0→~150 s, ~100 Hz).
-- **«Prueba»** = una ejecución de una actividad por un sujeto. Detección: en orden de grabación, dentro de cada par (Sujet, Name), cada retroceso del reloj (`Time.diff() < 0`) abre una nueva prueba.
+- **«Prueba»** = una ejecución de una actividad por un sujeto. Detección: en orden de grabación, dentro de cada par (Sujet, Name), se abre nueva prueba cuando el reloj retrocede (`Time.diff() < 0`, cambio de secuencia) o salta > 0.1 s hacia adelante (siguiente ejecución; también separa ocurrencias dobles dentro de una secuencia, p. ej. T-pose, 2 por secuencia).
 - Columnas de `presion*.csv` (53): `Sujet;Secuencia;Time` + 50 canales (left/right: 16 presiones [N/cm²], aceleración XYZ [g], angular XYZ [dps], fuerza total [N], COP X/Y).
 - `events.csv`: `Sujet;Secuencia;Name;Class;Frame Start;Timestamp Start;Frame End;Timestamp End`.
-- El `events.csv` local tiene irregularidades (secuencias con <31 actividades, T-pose con ~20 eventos, filas con Name vacío); el merged del servidor da distribución limpia: 10 pruebas por combo, 9 para S13.
+- El `events.csv` tiene irregularidades (secuencias con <31 actividades, T-pose con 2 eventos por secuencia, actividades duplicadas o faltantes); por eso la distribución real no es rectangular: 10,203 pruebas en total — 802 combos con 10, 31 con 20 (T-pose), 71 con 9 (S13 y faltantes), unos pocos con más.
 - **Todos los CSV del proyecto van con `sep=";"`.**
 
 ## Corrección clave (dic 2026, commit 09ee239)
