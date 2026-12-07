@@ -15,10 +15,11 @@ notebooks/          ← todo el código (en git)
   Telechargement.ipynb   ← crudos → salidas/presion.csv + events.csv + presion_con_eventos.csv
   Exploracion.ipynb      ← EDA; aquí se descubrieron las ~10 pruebas por actividad
   Promediado.ipynb       ← dataset promediado por sujeto-actividad
-salidas/            ← datasets generados (DVC: dvc_tracks/salidas.dvc, no en git)
-graficos/           ← gráficas de verificación (DVC: dvc_tracks/graficos.dvc)
+salidas/            ← datasets generados (DVC: salidas.dvc en la raíz, no en git)
+graficos/           ← gráficas de verificación (DVC: graficos.dvc en la raíz)
 HUMAPS_donnees/     ← crudos locales (Pressure/insoles.csv, Events/classif.csv por Sujet/Sequence)
-dvc_tracks/         ← punteros DVC
+salidas.dvc /
+graficos.dvc        ← punteros DVC en la raíz; remote `mydrive` (gdrive) como default en .dvc/config
 docs/               ← PDFs del curso (no versionados)
 ```
 
