@@ -31,7 +31,7 @@ docs/               ← PDFs del curso (no versionados)
 
 - 32 sujetos (S01–S32), 31 actividades (`Standing in T-pose` incluida), ~10 secuencias por sujeto (S13 tiene 9) = 319 secuencias.
 - **Secuencia** = bloque de grabación (~150 s) donde el sujeto hace TODAS las actividades una vez. ¡No es una actividad!
-- Cada actividad se repite ~10 veces por sujeto: una por secuencia. Cada secuencia trae su propio reloj (Time 0→~150 s, ~120 Hz).
+- Cada actividad se repite ~10 veces por sujeto: una por secuencia. Cada secuencia trae su propio reloj (Time 0→~150 s, ~100 Hz).
 - **«Prueba»** = una ejecución de una actividad por un sujeto. Detección: en orden de grabación, dentro de cada par (Sujet, Name), cada retroceso del reloj (`Time.diff() < 0`) abre una nueva prueba.
 - Columnas de `presion*.csv` (53): `Sujet;Secuencia;Time` + 50 canales (left/right: 16 presiones [N/cm²], aceleración XYZ [g], angular XYZ [dps], fuerza total [N], COP X/Y).
 - `events.csv`: `Sujet;Secuencia;Name;Class;Frame Start;Timestamp Start;Frame End;Timestamp End`.
