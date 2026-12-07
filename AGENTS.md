@@ -1,0 +1,67 @@
+# AGENTS.md — Contexto del proyecto
+
+## Qué es esto
+
+TP «Analyse des empreintes» (IMT — IA et santé): clasificación de actividades a partir de plantillas de presión (insoles HUMAPS). Dataset: 32 sujetos × 31 actividades × ~10 repeticiones cada una.
+
+Pipeline: datos crudos (HUMAPS) → notebooks → datasets en `salidas/` → (próximo) red neuronal de clasificación de actividad.
+
+Flujo de trabajo: el código se escribe y valida en local (Windows), se hace `git push`, y se ejecuta en el servidor. **Nunca correr el pipeline completo en local** (el archivo grande no está aquí).
+
+## Estructura del repo
+
+```
+notebooks/          ← todo el código (en git)
+  Telechargement.ipynb   ← crudos → salidas/presion.csv + events.csv + presion_con_eventos.csv
+  Exploracion.ipynb      ← EDA; aquí se descubrieron las ~10 pruebas por actividad
+  Promediado.ipynb       ← dataset promediado por sujeto-actividad
+salidas/            ← datasets generados (DVC: dvc_tracks/salidas.dvc, no en git)
+graficos/           ← gráficas de verificación (DVC: dvc_tracks/graficos.dvc)
+HUMAPS_donnees/     ← crudos locales (Pressure/insoles.csv, Events/classif.csv por Sujet/Sequence)
+dvc_tracks/         ← punteros DVC
+docs/               ← PDFs del curso (no versionados)
+```
+
+## Entornos (importante)
+
+- **Servidor** (donde corre todo): repo en `/home/fise/workdir/jalfaro/TP1/TP_Analyse_des_empreintes`; crudos en `/home/fise/HUMAPS`. Los notebooks hacen `os.chdir(...)` a ese path. pandas 2.x.
+- **Local** (Windows): Python 3.14 + pandas 3.x, más estricto (no permite asignar floats a columnas de texto). `salidas/presion_con_eventos.csv` NO existe aquí, solo en el servidor. Validar lógica con pruebas sintéticas.
+
+## Los datos (lo esencial)
+
+- 32 sujetos (S01–S32), 31 actividades (`Standing in T-pose` incluida), ~10 secuencias por sujeto (S13 tiene 9) = 319 secuencias.
+- **Secuencia** = bloque de grabación (~150 s) donde el sujeto hace TODAS las actividades una vez. ¡No es una actividad!
+- Cada actividad se repite ~10 veces por sujeto: una por secuencia. Cada secuencia trae su propio reloj (Time 0→~150 s, ~120 Hz).
+- **«Prueba»** = una ejecución de una actividad por un sujeto. Detección: en orden de grabación, dentro de cada par (Sujet, Name), cada retroceso del reloj (`Time.diff() < 0`) abre una nueva prueba.
+- Columnas de `presion*.csv` (53): `Sujet;Secuencia;Time` + 50 canales (left/right: 16 presiones [N/cm²], aceleración XYZ [g], angular XYZ [dps], fuerza total [N], COP X/Y).
+- `events.csv`: `Sujet;Secuencia;Name;Class;Frame Start;Timestamp Start;Frame End;Timestamp End`.
+- El `events.csv` local tiene irregularidades (secuencias con <31 actividades, T-pose con ~20 eventos, filas con Name vacío); el merged del servidor da distribución limpia: 10 pruebas por combo, 9 para S13.
+- **Todos los CSV del proyecto van con `sep=";"`.**
+
+## Corrección clave (dic 2026, commit 09ee239)
+
+El etiquetado de `presion_con_eventos.csv` en `Telechargement.ipynb` enmascaraba solo por tiempo → filas de todos los sujetos quedaban etiquetadas por el último evento que cubriera ese rango (contaminación entre sujetos en los bordes). Corregido: el mask ahora filtra por `Sujet` + `Secuencia` + ventana de tiempo. Tras tocar esa celda hay que REGENERAR `presion_con_eventos.csv` en el servidor antes de usarlo aguas abajo.
+
+## Notebooks: qué hace cada uno
+
+- `Telechargement.ipynb`: crudos → `presion.csv` (1.37 GB), `events.csv` y el merge etiquetado `presion_con_eventos.csv`. La celda del merge es lenta (~10 mil eventos × máscara sobre ~5.7M filas).
+- `Exploracion.ipynb`: EDA; gráficas por sujeto/actividad; descubrió la estructura de ~10 pruebas (celdas 15–20).
+- `Promediado.ipynb`: sobre `presion_con_eventos.csv` → remuestrea cada prueba a 200 puntos en tiempo relativo 0→1 → promedio y std por (Sujet, Name, t_norm) → `presion_promediado.csv`, `presion_promediado_std.csv`, `presion_promediado_meta.csv` + gráficas en `graficos/`.
+
+## Próximo paso planificado (aún no implementado)
+
+Red neuronal para clasificar la ACTIVIDAD (31 clases). Comparación pactada: A) todas las pruebas vs B) dataset promediado vs C) 1 prueba aleatoria por combo (control de tamaño); split por sujetos; test siempre con pruebas individuales de sujetos no vistos.
+
+## Reglas de trabajo (preferencias del dueño)
+
+- Código mínimo: solo lo necesario, una celda por paso, sin verborrea.
+- Comentarios cortos: qué se hace y por qué.
+- Narrar TODO lo que se hace; preguntar antes de cavar en los datos.
+- Salidas grandes → `salidas/` (DVC); gráficas → `graficos/` (DVC).
+
+## Trampas conocidas
+
+1. `presion_con_eventos.csv` solo existe en el servidor: no intentar correr `Promediado.ipynb` en local.
+2. pandas 3.x (local) rompe la celda del merge por el dtype de texto (`presion["Class"] = ""` + asignación de floats); en el servidor (pandas 2.x) funciona tal cual.
+3. Nombres de actividades con espacios finales ("Balancing on the right leg "): no normalizarlos sin avisar, rompe la correspondencia con lo ya generado.
+4. El remuestreo de Promediado alinea solo inicio/fin de la prueba, no fases internas: en actividades cíclicas el promedio difumina los pasos (conocido y aceptado por diseño).
