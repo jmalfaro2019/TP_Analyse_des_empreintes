@@ -49,10 +49,11 @@ El etiquetado de `presion_con_eventos.csv` en `Telechargement.ipynb` enmascaraba
 - `Exploracion.ipynb`: EDA; gráficas por sujeto/actividad; descubrió la estructura de ~10 pruebas (celdas 15–20).
 - `Promediado.ipynb`: sobre `presion_con_eventos.csv` → remuestrea cada prueba a 200 puntos en tiempo relativo 0→1 → promedio y std por (Sujet, Name, t_norm) → `presion_promediado.csv`, `presion_promediado_std.csv`, `presion_promediado_meta.csv` + gráficas en `graficos/`.
 - `Entrenamiento.ipynb` (fase 1, variante A): MLP en PyTorch (10,000 features → 256 → 128 → 31) con **LOSO estricto** (32 folds; train 31 sujetos, test 1, 3 sujetos de train como val para early stopping). Estandarización por feature con stats solo de train. Salidas: `salidas/entrenamiento_predicciones_loso.csv`, `entrenamiento_loso_metricas.csv`, `entrenamiento_loso_confusion.npy` + `graficos/entrenamiento_loso_confusion.png`. Validado local con datos sintéticos; se ejecuta en el servidor.
+- `Entrenamiento_CNN.ipynb` (fase 1, variante A): mismo protocolo LOSO y mismas seeds que el MLP — solo cambia el modelo: CNN 1D (3 bloques Conv1d(64→128→256, k=5)+BN+ReLU+MaxPool → FC 31) sobre (50 canales × 200 puntos). Salidas `salidas/entrenamiento_cnn_*` + `graficos/entrenamiento_cnn_loso_confusion.png`; celda final de comparación MLP vs CNN → `salidas/entrenamiento_comparacion_mlp_cnn.csv`.
 
 ## Próximo paso planificado (fase 2)
 
-Comparación A) todas las pruebas (hecha, ver `Entrenamiento.ipynb`) vs B) dataset promediado vs C) 1 prueba aleatoria por combo (control de tamaño). Decidir tras ver el rendimiento de A. Test siempre con pruebas individuales de sujetos no vistos (regla LOSO del profesor).
+Comparación A) todas las pruebas (hecha: `Entrenamiento.ipynb` MLP y `Entrenamiento_CNN.ipynb` CNN) vs B) dataset promediado vs C) 1 prueba aleatoria por combo (control de tamaño). Decidir tras ver el rendimiento de A. Test siempre con pruebas individuales de sujetos no vistos (regla LOSO del profesor).
 
 ## Reglas de trabajo (preferencias del dueño)
 
@@ -67,3 +68,4 @@ Comparación A) todas las pruebas (hecha, ver `Entrenamiento.ipynb`) vs B) datas
 2. pandas 3.x (local) rompe la celda del merge por el dtype de texto (`presion["Class"] = ""` + asignación de floats); en el servidor (pandas 2.x) funciona tal cual.
 3. Nombres de actividades con espacios finales ("Balancing on the right leg "): no normalizarlos sin avisar, rompe la correspondencia con lo ya generado.
 4. El remuestreo de Promediado alinea solo inicio/fin de la prueba, no fases internas: en actividades cíclicas el promedio difumina los pasos (conocido y aceptado por diseño).
+5. En la CNN, al pasar de (N, tiempo, canales) a (N, canales, tiempo), `astype("float32")` usa `order="K"` por defecto y deja el layout transpuesto (no contiguo) → Conv1d quiere contiguo: usar `astype("float32", order="C")`.
