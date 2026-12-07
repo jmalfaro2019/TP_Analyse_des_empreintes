@@ -48,10 +48,11 @@ El etiquetado de `presion_con_eventos.csv` en `Telechargement.ipynb` enmascaraba
 - `Telechargement.ipynb`: crudos → `presion.csv` (1.37 GB), `events.csv` y el merge etiquetado `presion_con_eventos.csv`. La celda del merge etiqueta secuencia por secuencia con `searchsorted` (minutos).
 - `Exploracion.ipynb`: EDA; gráficas por sujeto/actividad; descubrió la estructura de ~10 pruebas (celdas 15–20).
 - `Promediado.ipynb`: sobre `presion_con_eventos.csv` → remuestrea cada prueba a 200 puntos en tiempo relativo 0→1 → promedio y std por (Sujet, Name, t_norm) → `presion_promediado.csv`, `presion_promediado_std.csv`, `presion_promediado_meta.csv` + gráficas en `graficos/`.
+- `Entrenamiento.ipynb` (fase 1, variante A): MLP en PyTorch (10,000 features → 256 → 128 → 31) con **LOSO estricto** (32 folds; train 31 sujetos, test 1, 3 sujetos de train como val para early stopping). Estandarización por feature con stats solo de train. Salidas: `salidas/entrenamiento_predicciones_loso.csv`, `entrenamiento_loso_metricas.csv`, `entrenamiento_loso_confusion.npy` + `graficos/entrenamiento_loso_confusion.png`. Validado local con datos sintéticos; se ejecuta en el servidor.
 
-## Próximo paso planificado (aún no implementado)
+## Próximo paso planificado (fase 2)
 
-Red neuronal para clasificar la ACTIVIDAD (31 clases). Comparación pactada: A) todas las pruebas vs B) dataset promediado vs C) 1 prueba aleatoria por combo (control de tamaño); split por sujetos; test siempre con pruebas individuales de sujetos no vistos.
+Comparación A) todas las pruebas (hecha, ver `Entrenamiento.ipynb`) vs B) dataset promediado vs C) 1 prueba aleatoria por combo (control de tamaño). Decidir tras ver el rendimiento de A. Test siempre con pruebas individuales de sujetos no vistos (regla LOSO del profesor).
 
 ## Reglas de trabajo (preferencias del dueño)
 
