@@ -40,11 +40,11 @@ docs/               ← PDFs del curso (no versionados)
 
 ## Corrección clave (dic 2026, commit 09ee239)
 
-El etiquetado de `presion_con_eventos.csv` en `Telechargement.ipynb` enmascaraba solo por tiempo → filas de todos los sujetos quedaban etiquetadas por el último evento que cubriera ese rango (contaminación entre sujetos en los bordes). Corregido: el mask ahora filtra por `Sujet` + `Secuencia` + ventana de tiempo. Tras tocar esa celda hay que REGENERAR `presion_con_eventos.csv` en el servidor antes de usarlo aguas abajo.
+El etiquetado de `presion_con_eventos.csv` en `Telechargement.ipynb` enmascaraba solo por tiempo → filas de todos los sujetos quedaban etiquetadas por el último evento que cubriera ese rango (contaminación entre sujetos en los bordes). Corregido: el etiquetado se hace secuencia por secuencia (`Sujet` + `Secuencia`), asignando cada fila al evento de su ventana `[inicio, fin)` con `np.searchsorted` (rápido: minutos, no horas). Tras tocar esa celda hay que REGENERAR `presion_con_eventos.csv` en el servidor antes de usarlo aguas abajo.
 
 ## Notebooks: qué hace cada uno
 
-- `Telechargement.ipynb`: crudos → `presion.csv` (1.37 GB), `events.csv` y el merge etiquetado `presion_con_eventos.csv`. La celda del merge es lenta (~10 mil eventos × máscara sobre ~5.7M filas).
+- `Telechargement.ipynb`: crudos → `presion.csv` (1.37 GB), `events.csv` y el merge etiquetado `presion_con_eventos.csv`. La celda del merge etiqueta secuencia por secuencia con `searchsorted` (minutos).
 - `Exploracion.ipynb`: EDA; gráficas por sujeto/actividad; descubrió la estructura de ~10 pruebas (celdas 15–20).
 - `Promediado.ipynb`: sobre `presion_con_eventos.csv` → remuestrea cada prueba a 200 puntos en tiempo relativo 0→1 → promedio y std por (Sujet, Name, t_norm) → `presion_promediado.csv`, `presion_promediado_std.csv`, `presion_promediado_meta.csv` + gráficas en `graficos/`.
 
