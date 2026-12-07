@@ -1,0 +1,6 @@
+outs:
+- md5: 641422498f472682a2a846f7036e90a7.dir
+  size: 16572679
+  nfiles: 36
+  hash: md5
+  path: graficos
