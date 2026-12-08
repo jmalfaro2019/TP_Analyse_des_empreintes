@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="academic-paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De la semelle a la actividad — fase 1</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" id="theme-link" href="assets/themes/academic-paper.css">
+<link rel="stylesheet" href="assets/animations/animations.css">
+<style>
+  /* ---------- tabla ---------- */
+  .t{width:100%;border-collapse:collapse;font-size:19px}
+  .t th,.t td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  .t th{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);font-weight:600}
+  .t td.num,.t th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .t tr:last-child td{border-bottom:none}
+
+  /* ---------- barras ---------- */
+  .bars{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+  .bar{display:grid;grid-template-columns:300px 1fr 155px;align-items:center;gap:20px;font-size:21px}
+  .bar .track{height:30px;background:var(--surface-2);border:1px solid var(--border);position:relative}
+  .bar .fill{height:100%;background:var(--accent)}
+  .bar.best .fill{background:var(--good)}
+  .bar .v{font-variant-numeric:tabular-nums;color:var(--text-2);text-align:right;font-size:19px}
+  .bar .v b{color:var(--text-1)}
+
+  /* ---------- folds LOSO ---------- */
+  .folds{display:grid;grid-template-columns:repeat(16,1fr);gap:6px;margin-top:16px}
+  .fold{border:1px solid var(--border);padding:7px 0;text-align:center;font-size:11px;
+        color:var(--text-3);font-family:var(--font-mono)}
+  .fold.val{background:var(--surface-2);color:var(--text-1);border-color:var(--border-strong)}
+  .fold.test{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .legend{display:flex;gap:24px;font-size:14px;color:var(--text-3);margin-top:10px}
+  .legend i{display:inline-block;width:14px;height:14px;border:1px solid var(--border);
+            vertical-align:-2px;margin-right:6px}
+  .legend i.l{background:var(--accent);border-color:var(--accent)}
+  .legend i.v2{background:var(--surface-2);border-color:var(--border-strong)}
+
+  /* ---------- deltas ---------- */
+  .delta{display:flex;justify-content:space-between;gap:14px;font-size:18px;
+         padding:6px 0;border-bottom:1px dashed var(--border)}
+  .delta span{color:var(--text-2)}
+  .delta b{font-variant-numeric:tabular-nums}
+  .up{color:var(--good)} .dn{color:var(--bad)}
+
+  /* ---------- esquemas SVG ---------- */
+  .schem{display:flex;gap:34px;align-items:flex-start;margin-top:10px}
+  .schem figure{margin:0}
+  .schem figcaption{font-size:14px;color:var(--text-3);margin-top:8px;max-width:34ch}
+  .cap-dim{font-size:13px;fill:var(--text-3)}
+  .cap-lab{font-size:15px;fill:var(--text-2)}
+  .cap-strong{font-size:16px;fill:var(--text-1);font-weight:600}
+
+  /* ---------- misc ---------- */
+  .num-big{font-size:54px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+  .kpi-sub{font-size:15px;color:var(--text-3);margin-top:4px}
+  .q{font-size:24px;color:var(--text-2);font-style:italic;border-left:3px solid var(--accent);
+     padding-left:18px;margin:6px 0 0;max-width:70ch}
+  .tag{display:inline-block;padding:3px 10px;border:1px solid var(--border-strong);
+       font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:18px}
+  .step{border-top:2px solid var(--accent);padding-top:12px}
+  .step .n{font-family:var(--font-mono);font-size:13px;color:var(--text-3)}
+  .step h4{margin:6px 0 6px}
+  .step p{font-size:16px;color:var(--text-2);margin:0}
+  .fine{font-size:14px;color:var(--text-3);margin-top:14px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  .win h4,.lose h4{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin:0 0 6px}
+</style>
+</head>
+<body data-themes="academic-paper,editorial-serif,swiss-grid,minimal-white,corporate-clean"
+      data-theme-base="assets/themes/">
+<div class="deck">
+
+  <!-- ============ 1 · PORTADA ============ -->
+  <section class="slide" data-title="Portada" data-no-logo>
+    <p class="kicker">IMT Nord Europe · IA &amp; santé · TP Analyse des empreintes</p>
+    <h1 class="h1 anim-fade-up" data-anim="fade-up">De la semelle<br>a la actividad</h1>
+    <p class="lede">Clasificar 31 actividades a partir de 50 canales de presión plantar,
+      IMU y centro de presión — y ver qué aporta mirar la suela como una imagen.</p>
+    <div class="row wrap mt-l" style="gap:10px">
+      <span class="tag">32 sujetos</span>
+      <span class="tag">10 203 pruebas</span>
+      <span class="tag">LOSO 32 folds</span>
+      <span class="tag">4 modelos</span>
+    </div>
+    <p class="dim2" style="margin-top:36px;font-size:16px">Fase 1 · pruebas individuales · resultados en validación leave-one-subject-out</p>
+    <div class="notes">Buenos días. Voy a presentar la fase 1 del trabajo: clasificar 31 actividades
+      con suelas instrumentadas. La pregunta de fondo es doble: ¿qué representación de los datos
+      funciona mejor, y qué información es realmente necesaria? El resultado principal lo adelanto:
+      una CNN sobre la suela como imagen funciona, pero no supera a la serie temporal completa;
+      lo interesante es <b>por qué</b>.</div>
+  </section>
+
+  <!-- ============ 2 · AGENDA ============ -->
+  <section class="slide" data-title="Agenda">
+    <p class="kicker">Agenda</p>
+    <h2 class="h2">Tres bloques</h2>
+    <div class="grid g3 mt-l anim-stagger-list" data-anim-target>
+      <div class="card card-accent"><p class="eyebrow">01</p><h4>Datos y protocolo</h4>
+        <p class="dim">32 personas, 10 203 pruebas y una regla estricta: el sujeto de test nunca se toca.</p></div>
+      <div class="card card-accent"><p class="eyebrow">02</p><h4>Cuatro representaciones</h4>
+        <p class="dim">MLP sobre valores aplanados, CNN 1D temporal, CNN 2D sobre el mapa de la suela y una versión híbrida.</p></div>
+      <div class="card card-accent"><p class="eyebrow">03</p><h4>Resultados y lectura crítica</h4>
+        <p class="dim">Dónde gana cada modelo, por qué, y qué limitaciones tiene el estudio.</p></div>
+    </div>
+    <p class="q">¿Basta la distribución de presión bajo los pies para reconocer una acción,
+      o hace falta saber cómo se mueve el pie?</p>
+    <div class="notes">El plan es: datos y protocolo, luego los cuatro modelos, y al final la lectura.
+      La pregunta que guía todo: ¿basta el mapa de presión, o hace falta el movimiento?
+      Todo lo que viene después es una forma de responder eso con números.</div>
+  </section>
+
+  <!-- ============ 3 · DATOS ============ -->
+  <section class="slide" data-title="Datos">
+    <p class="kicker">Datos · HUMAPS-4D</p>
+    <h2 class="h2">32 personas, 31 actividades, 10 203 pruebas</h2>
+    <div class="grid g4 mt-l anim-stagger-list" data-anim-target>
+      <div class="card"><p class="eyebrow">Pruebas</p><div class="num-big">10 203</div>
+        <p class="kpi-sub">una ejecución de una actividad por un sujeto</p></div>
+      <div class="card"><p class="eyebrow">Canales por frame</p><div class="num-big">50</div>
+        <p class="kpi-sub">25 por pie: presiones + IMU + fuerza + COP</p></div>
+      <div class="card"><p class="eyebrow">Frecuencia</p><div class="num-big">100 Hz</div>
+        <p class="kpi-sub">~454 muestras crudas por prueba</p></div>
+      <div class="card"><p class="eyebrow">Duración</p><div class="num-big">4,54 s</div>
+        <p class="kpi-sub">mediana 4,40 s · 95 % ≤ 6,94 s</p></div>
+    </div>
+    <div class="card card-soft mt-l">
+      <p style="margin:0;font-size:18px" class="dim">
+        Por pie: <b>16 presiones</b> (N/cm²), aceleración XYZ, giro XYZ, fuerza total (N) y COP X/Y.
+        Diez repeticiones por actividad y sujeto — S13 solo tiene 9 y la T-pose aparece 2 veces por secuencia.</p>
+    </div>
+    <div class="notes">Los datos son HUMAPS-4D. Tras segmentar el flujo continuo, quedan
+      <b>10 203 pruebas</b>: cada una es una ejecución de una actividad por un sujeto. Cada frame
+      trae 50 valores: por pie, 16 presiones más aceleración, giro, fuerza y centro de presión.
+      Las pruebas duran entre 0,6 y 11 segundos, con media de 4,5.</div>
+  </section>
+
+  <!-- ============ 4 · PIPELINE ============ -->
+  <section class="slide" data-title="Pipeline">
+    <p class="kicker">Del registro crudo al tensor</p>
+    <h2 class="h2">Cuatro pasos, idénticos para todos los modelos</h2>
+    <div class="steps anim-stagger-list" data-anim-target>
+      <div class="step"><p class="n">01</p><h4>Segmentar</h4>
+        <p>Dentro de cada sujeto-actividad, una nueva prueba empieza cuando el reloj retrocede o salta más de 0,1 s.</p></div>
+      <div class="step"><p class="n">02</p><h4>Normalizar el tiempo</h4>
+        <p>Cada prueba se remuestrea a 200 puntos en 0→1: todas duran lo mismo sin importar la velocidad.</p></div>
+      <div class="step"><p class="n">03</p><h4>Representar</h4>
+        <p>Vector aplanado, serie 50×200 o imagen de la suela 7×30×200. Las presiones se mapean con IDW.</p></div>
+      <div class="step"><p class="n">04</p><h4>Estandarizar</h4>
+        <p>Media y desviación por píxel/canal calculadas <b>solo con sujetos de entrenamiento</b>.</p></div>
+    </div>
+    <div class="grid g2 mt-l">
+      <div class="card"><h4>¿Por qué 200 puntos?</h4>
+        <p class="dim" style="font-size:17px">Una prueba media tiene ~454 muestras a 100 Hz.
+          Con 200 puntos, cada punto son <b>22,7 ms (≈44 Hz)</b>: suficiente para la dinámica de la
+          marcha y las posturas; los impactos más agudos se suavizan. Más puntos disparan la memoria
+          de la imagen; menos, pierden los impactos.</p></div>
+      <div class="card"><h4>Lo que se descarta</h4>
+        <p class="dim" style="font-size:17px">Al fijar 200 puntos en 0→1 se pierde la
+          <b>duración absoluta</b> de la prueba. Es una decisión consciente: no queremos que el modelo
+          reconozca la actividad por la rapidez del sujeto.</p></div>
+    </div>
+    <div class="notes">El preprocesado es común a los cuatro modelos, para que la comparación sea justa.
+      Segmentamos por cambios de reloj, remuestreamos a 200 puntos en tiempo relativo y estandarizamos
+      solo con sujetos de entrenamiento. Los 200 puntos son una convención del proyecto: 22 ms por punto,
+      suficiente para la dinámica y sin explotar la memoria de la imagen.</div>
+  </section>
+
+  <!-- ============ 5 · LOSO ============ -->
+  <section class="slide" data-title="LOSO">
+    <p class="kicker">Protocolo</p>
+    <h2 class="h2">LOSO estricto: 32 folds, mismas particiones</h2>
+    <div class="grid g3 mt-m">
+      <div><h4>Un sujeto de test por fold</h4>
+        <p class="dim" style="font-size:17px">Los otros 31 entrenan. El sujeto de test no participa en
+          la normalización ni en el early stopping.</p></div>
+      <div><h4>3 sujetos de train como validación</h4>
+        <p class="dim" style="font-size:17px">Elegidos con la misma semilla (42) en todos los modelos →
+          cada modelo ve exactamente los mismos datos en cada fold.</p></div>
+      <div><h4>Identidad de condiciones</h4>
+        <p class="dim" style="font-size:17px">Misma semilla, mismo batch, mismo optimizador y misma
+          paciencia. Solo cambia el modelo o la representación.</p></div>
+    </div>
+    <div class="folds" id="folds"></div>
+    <div class="legend"><span><i class="l"></i>test = S07</span><span><i class="v2"></i>validación = S04 · S13 · S17</span><span>entrenamiento = los otros 28</span></div>
+    <p class="fine">Ejemplo real del fold 07: la selección de validación es idéntica para MLP, CNN 1D, CNN 2D e híbrida.</p>
+    <div class="notes">La regla que pide el profesor: <b>leave-one-subject-out</b>. En cada fold, un sujeto
+      es test total y los otros 31 entrenan; tres de ellos se apartan para la validación del early stopping.
+      Como usamos la misma semilla, los cuatro modelos ven exactamente las mismas particiones: cualquier
+      diferencia es del modelo, no de los datos.</div>
+  </section>
+
+  <!-- ============ 6 · MODELOS ============ -->
+  <section class="slide" data-title="Modelos">
+    <p class="kicker">Cuatro representaciones</p>
+    <h2 class="h2">Del vector aplanado a la imagen de la suela</h2>
+    <div class="grid g4 mt-l anim-stagger-list" data-anim-target>
+      <div class="card"><p class="eyebrow">MLP</p><h4>50 × 200 aplanado</h4>
+        <p class="dim" style="font-size:16px">10 000 entradas → 256 → 128 → 31.<br>
+          Línea base sin estructura espacial ni temporal.</p></div>
+      <div class="card"><p class="eyebrow">CNN 1D</p><h4>50 canales × 200</h4>
+        <p class="dim" style="font-size:16px">Conv1d 64 → 128 → 256, kernel 5.<br>
+          Patrones locales en el tiempo, todos los canales.</p></div>
+      <div class="card"><p class="eyebrow">CNN 2D</p><h4>7 × 30 × 200</h4>
+        <p class="dim" style="font-size:16px">Conv2d 64 → 128 → 256, kernel 5×5.<br>
+          <b>Solo presiones</b>: la suela como imagen a lo largo del tiempo.</p></div>
+      <div class="card" style="border-top:3px solid var(--good)"><p class="eyebrow">Híbrida</p><h4>imagen + IMU</h4>
+        <p class="dim" style="font-size:16px">Rama 2D sobre la imagen + rama Conv1d sobre los 18 canales
+          que la imagen no ve. Se concatenan antes de la capa final.</p></div>
+    </div>
+    <p class="fine">Mismo optimizador (Adam 1e-3), batch 256, early stopping con paciencia 10 sobre la loss de validación.</p>
+    <div class="notes">Cuatro modelos, de menos a más estructura. El MLP no sabe que hay vecinos espaciales
+      ni temporales. La CNN 1D sabe que hay tiempo pero mezcla todos los canales. La CNN 2D ve la suela
+      como imagen. La híbrida recupera los 18 canales que la imagen descarta: aceleración, giro, fuerza y COP.
+      Ese cuarto modelo es la clave del análisis.</div>
+  </section>
+
+  <!-- ============ 7 · LA IMAGEN ============ -->
+  <section class="slide" data-title="La imagen">
+    <p class="kicker">Representación · imagen de la suela</p>
+    <h2 class="h2">16 sensores → 105 píxeles → un tensor</h2>
+    <div class="schem">
+      <figure>
+        <svg width="238" height="510" viewBox="-14 -18 238 510" aria-label="Rejilla 15 por 7 con los 16 sensores">
+          <g style="stroke:var(--border)" stroke-width="1">
+            <!-- rejilla 7 x 15 -->
+            <g id="gridlines"></g>
+          </g>
+          <g style="fill:var(--accent)" fill-opacity=".85">
+            <g id="dots"></g>
+          </g>
+          <g id="dotlabels" style="fill:var(--accent-ink);font-size:11px;font-weight:700;text-anchor:middle"></g>
+          <text x="105" y="-6" style="fill:var(--text-3);font-size:12px;text-anchor:middle;letter-spacing:.08em">7 COLUMNAS · MEDIAL → LATERAL</text>
+          <text x="245" y="240" transform="rotate(-90 245 240)" style="fill:var(--text-3);font-size:12px;text-anchor:middle;letter-spacing:.08em">15 FILAS · TALÓN → DEDOS</text>
+        </svg>
+        <figcaption>Pie izquierdo. Un píxel = media ponderada (IDW, p=2) de los 16 sensores;
+          los valores entre sensores son interpolados, no medidos.</figcaption>
+      </figure>
+      <figure>
+        <svg width="620" height="470" viewBox="0 0 620 470" aria-label="Tensor 7 canales, 30 filas, 200 columnas">
+          <g id="planes"></g>
+          <g style="stroke:var(--accent)" fill="none" stroke-width="2">
+            <rect x="80" y="60" width="400" height="300" style="fill:color-mix(in srgb,var(--accent) 6%,transparent)"/>
+            <line x1="80" y1="210" x2="480" y2="210" stroke-dasharray="6 5"/>
+          </g>
+          <text x="280" y="145" style="fill:var(--text-1);font-size:17px;text-anchor:middle;font-weight:600">PIE IZQUIERDO</text>
+          <text x="280" y="295" style="fill:var(--text-1);font-size:17px;text-anchor:middle;font-weight:600">PIE DERECHO</text>
+          <text x="280" y="396" style="fill:var(--text-2);font-size:14px;text-anchor:middle">200 columnas = TIEMPO (0 → 1)</text>
+          <text x="506" y="215" transform="rotate(-90 506 215)" style="fill:var(--text-2);font-size:14px;text-anchor:middle">30 filas = 2 pies</text>
+          <text x="530" y="96" style="fill:var(--text-3);font-size:13px;text-anchor:start">7 canales</text>
+          <text x="530" y="116" style="fill:var(--text-3);font-size:13px;text-anchor:start">(columnas)</text>
+          <line x1="500" y1="80" x2="522" y2="90" style="stroke:var(--text-3)"/>
+        </svg>
+        <figcaption>Los dos pies van <b>apilados en el mismo plano</b> y comparten el eje temporal:
+          así la convolución puede compararlos en el mismo instante.</figcaption>
+      </figure>
+    </div>
+    <div class="card card-soft" style="margin-top:18px">
+      <p style="margin:0;font-size:17px" class="dim">
+        Posiciones de sensor: layout Moticon OpenGo (zonas anatómicas S1–S16, numeración espejo en el pie derecho)
+        → pie canónico normalizado, porque cada sujeto lleva una talla distinta.
+        <b>Verificación empírica:</b> correlación del baricentro del mapa con el COP grabado = <b>0,753</b> (izq.) y <b>0,750</b> (der.) — simétrica, espejo correcto.</p>
+    </div>
+    <div class="notes">La imagen se construye así: cada pie es una rejilla de 15 filas (talón a dedos) por
+      7 columnas (medial a lateral). Los 16 sensores se interpolan a esos 105 píxeles. El tensor final es
+      7 canales por 30 filas por 200 columnas. Los pies van <b>apilados</b>, no uno al lado del otro, para
+      que compartan el eje temporal y la red pueda compararlos en el mismo instante. Y lo verificamos
+      contra el COP que mide el propio dispositivo: correlación 0,75 en ambos pies.</div>
+  </section>
+
+  <!-- ============ 8 · RESULTADOS GLOBALES ============ -->
+  <section class="slide" data-title="Resultados">
+    <p class="kicker">Resultados · LOSO 32 folds</p>
+    <h2 class="h2">La imagen sola no alcanza; con el IMU, empata</h2>
+    <div class="bars">
+      <div class="bar"><span>MLP</span><div class="track"><div class="fill" style="width:59.8%"></div></div><span class="v"><b>0,598</b></span></div>
+      <div class="bar"><span>CNN 2D pura (solo imagen)</span><div class="track"><div class="fill" style="width:65.3%"></div></div><span class="v"><b>0,653</b> ± 0,072</span></div>
+      <div class="bar"><span>CNN 1D (50 canales)</span><div class="track"><div class="fill" style="width:71.6%"></div></div><span class="v"><b>0,716</b> ± 0,058</span></div>
+      <div class="bar best"><span>CNN 2D híbrida (imagen + IMU)</span><div class="track"><div class="fill" style="width:71.7%"></div></div><span class="v"><b>0,717</b> ± 0,051</span></div>
+    </div>
+    <div class="grid g3 mt-l">
+      <div class="card"><p class="eyebrow">Mejor clase</p><h4>Walking on tiptoes</h4><p class="dim">0,978</p></div>
+      <div class="card"><p class="eyebrow">Peor clase</p><h4>Standing upright</h4><p class="dim">0,299</p></div>
+      <div class="card"><p class="eyebrow">Coste</p><h4>13,4 min</h4><p class="dim">LOSO completo de la CNN 2D en una GPU</p></div>
+    </div>
+    <p class="fine">«±» = desviación de la accuracy entre los 32 folds. Diferencia híbrida vs CNN 1D: <b>+0,001</b> — dentro del ruido.</p>
+    <div class="notes">Resultados con LOSO completo. El MLP se queda en 0,60; la imagen sola sube a 0,65;
+      la serie temporal completa llega a 0,716; y la híbrida, a 0,717. Es decir: <b>la imagen por sí sola
+      no alcanza a la serie temporal</b>, pero una vez devuelta la información extra, empata. Las clases fáciles
+      son caminar y sentarse, por encima de 0,96; las difíciles son las posturas de pie, alrededor de 0,30.</div>
+  </section>
+
+  <!-- ============ 9 · HALLAZGO 1 ============ -->
+  <section class="slide" data-title="Hallazgo 1">
+    <p class="kicker">Hallazgo 01 · dónde falla la imagen</p>
+    <h2 class="h2">Pierde justo cuando el pie no toca el suelo</h2>
+    <div class="card mt-m" style="padding:4px 14px">
+      <table class="t">
+        <thead><tr><th>Clase</th><th class="num">CNN 2D pura</th><th class="num">Híbrida</th><th class="num">Δ</th></tr></thead>
+        <tbody>
+          <tr><td>Jumping to the side</td><td class="num">0,443</td><td class="num">0,849</td><td class="num up">+0,406</td></tr>
+          <tr><td>Jumping backward</td><td class="num">0,494</td><td class="num">0,842</td><td class="num up">+0,348</td></tr>
+          <tr><td>Jumping in place</td><td class="num">0,511</td><td class="num">0,858</td><td class="num up">+0,347</td></tr>
+          <tr><td>Side-stepping</td><td class="num">0,705</td><td class="num">0,893</td><td class="num up">+0,188</td></tr>
+          <tr><td>Jumping forward</td><td class="num">0,642</td><td class="num">0,826</td><td class="num up">+0,184</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="q">En el aire el mapa de presión queda plano; el acelerómetro sigue viendo el impacto.
+      La pérdida era <b>información</b>, no arquitectura.</p>
+    <div class="notes">Este es el hallazgo más limpio. La CNN 2D pura se hunde en los saltos: 0,44 frente a
+      0,87 de la CNN 1D. La razón es física: cuando el pie está en el aire, las 16 presiones valen casi cero;
+      el mapa se queda en blanco. Al añadir el IMU en la híbrida, los saltos vuelven a 0,83–0,86. No era la
+      arquitectura, era que a la imagen le faltaba <b>el movimiento</b>.</div>
+  </section>
+
+  <!-- ============ 10 · HALLAZGO 2 ============ -->
+  <section class="slide" data-title="Hallazgo 2">
+    <p class="kicker">Hallazgo 02 · híbrida vs serie temporal</p>
+    <h2 class="h2">Empata en accuracy, pero cambia los errores</h2>
+    <div class="grid g3 mt-l" style="align-items:start">
+      <div>
+        <p class="eyebrow">Global · LOSO</p>
+        <div class="row" style="gap:30px;align-items:flex-end;margin-top:14px">
+          <div><div class="num-big">0,7157</div><p class="kpi-sub">CNN 1D</p></div>
+          <div><div class="num-big" style="color:var(--good)">0,7166</div><p class="kpi-sub">Híbrida</p></div>
+        </div>
+        <p class="fine" style="margin-top:18px;font-size:15px">Δ = +0,0009 · σ por fold ≈ 0,05
+          → <b>empate estadístico</b>. Pero la híbrida es más estable: σ 0,051 vs 0,058, y su peor fold
+          sube de 0,548 a 0,568.</p>
+      </div>
+      <div class="win">
+        <h4 class="up">Gana (17 clases)</h4>
+        <div class="delta"><span>Putting left hand</span><b class="up">+0,063</b></div>
+        <div class="delta"><span>Putting right hand</span><b class="up">+0,060</b></div>
+        <div class="delta"><span>Jogging</span><b class="up">+0,050</b></div>
+        <div class="delta"><span>Balancing left leg</span><b class="up">+0,044</b></div>
+        <div class="delta"><span>Standing in T-pose</span><b class="up">+0,044</b></div>
+        <div class="delta"><span>Climbing the stairs</span><b class="up">+0,038</b></div>
+      </div>
+      <div class="lose">
+        <h4 class="dn">Cede (14 clases)</h4>
+        <div class="delta"><span>Leaning forward</span><b class="dn">−0,124</b></div>
+        <div class="delta"><span>Looking backward</span><b class="dn">−0,063</b></div>
+        <div class="delta"><span>Pushing the bag</span><b class="dn">−0,052</b></div>
+        <div class="delta"><span>Leaning backward</span><b class="dn">−0,044</b></div>
+        <div class="delta"><span>Jumping forward</span><b class="dn">−0,041</b></div>
+      </div>
+    </div>
+    <p class="fine">Con n ≈ 320 pruebas por clase, un Δ de ±0,05 equivale a ~1,5–1,8 σ: no conviene
+      sobre-interpretar clase por clase. Lo robusto es el patrón: gana en posturas y locomoción, cede en inclinaciones.</p>
+    <div class="notes">Con la información completa, la híbrida y la CNN 1D empatan: 0,7166 contra 0,7157.
+      Es un empate estadístico. Lo interesante no es el número global sino el patrón: la imagen gana en
+      posturas estáticas y locomoción, y cede en las inclinaciones, donde la vista cruda de los 50 canales
+      es mejor. Y es algo más estable entre folds.</div>
+  </section>
+
+  <!-- ============ 11 · CONCLUSIONES ============ -->
+  <section class="slide" data-title="Conclusiones">
+    <p class="kicker">Conclusiones</p>
+    <h2 class="h2">Lo que aprendimos</h2>
+    <div class="grid g2 mt-l">
+      <div class="card card-accent"><h4>1 · La imagen no compra accuracy…</h4>
+        <p class="dim" style="font-size:17px">Con la misma información, la representación espacial empata
+          con la serie temporal (0,717 vs 0,716). Pero sí estabiliza y cambia el patrón de errores.</p></div>
+      <div class="card card-accent"><h4>2 · …pero el IMU sí es imprescindible</h4>
+        <p class="dim" style="font-size:17px">Sin aceleración ni giro, las actividades aéreas caen a 0,44–0,51.
+          El mapa de presión solo describe el contacto, no el movimiento.</p></div>
+      <div class="card card-accent"><h4>3 · La imagen especializa el estático</h4>
+        <p class="dim" style="font-size:17px">En T-pose, la 2D pura (0,660) supera a la serie temporal (0,566):
+          la distribución espacial del peso es justo lo que se necesita.</p></div>
+      <div class="card card-accent"><h4>4 · Limitaciones</h4>
+        <p class="dim" style="font-size:17px">200 puntos no ablacionado; posiciones de sensor canónicas
+          (no milímetros reales, tallas distintas); la duración absoluta se descarta; intervalos de
+          confianza por clase aún por calcular.</p></div>
+    </div>
+    <p class="fine">Siguiente paso: comparar todas las pruebas (fase 1) con el dataset promediado y con
+      una prueba por combinación, usando el mismo protocolo LOSO.</p>
+    <div class="notes">Cierro con cuatro ideas. Primera: la imagen no compra accuracy, con la misma
+      información empata. Segunda: el IMU sí es imprescindible para lo dinámico. Tercera: la imagen
+      especializa las posturas estáticas, como la T-pose. Y cuarta: las limitaciones —los 200 puntos no
+      los hemos ablacionado, las posiciones de sensor son canónicas, y queda pendiente comparar con el
+      dataset promediado.</div>
+  </section>
+
+  <!-- ============ 12 · GRACIAS ============ -->
+  <section class="slide center tc" data-title="Gracias" data-no-logo>
+    <div>
+      <p class="kicker">Gracias</p>
+      <h1 class="h1" style="font-size:120px;line-height:1">Preguntas<span style="color:var(--accent)">.</span></h1>
+      <p class="lede" style="margin:14px auto 0">Todo el material está en el repositorio:
+        notebooks, predicciones, matrices de confusión y la gráfica de verificación del mapa.</p>
+      <div class="row wrap" style="justify-content:center;margin-top:26px;gap:10px">
+        <span class="tag">salidas/entrenamiento_comparacion_4modelos.csv</span>
+        <span class="tag">graficos/cnn2d_mapa_verificacion.png</span>
+      </div>
+    </div>
+    <div class="notes">Gracias. Quedo atento a preguntas. Si quieren profundizar: los notebooks están
+      numerados en el orden del análisis, y el CSV de comparación tiene las cuatro columnas por clase.</div>
+  </section>
+
+  <div class="deck-footer">
+    <span>De la semelle a la actividad · fase 1</span>
+    <span class="slide-number" data-current="1" data-total="12"></span>
+  </div>
+</div>
+
+<script>
+  // rejilla 7x15 y sensores S1-S16 para el esquema del pie
+  (function () {
+    const NS = 'http://www.w3.org/2000/svg';
+    const cell = 30, cols = 7, rows = 15;
+    const grid = document.getElementById('gridlines');
+    for (let c = 0; c <= cols; c++) {
+      const l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', c * cell); l.setAttribute('y1', 0);
+      l.setAttribute('x2', c * cell); l.setAttribute('y2', rows * cell);
+      grid.appendChild(l);
+    }
+    for (let r = 0; r <= rows; r++) {
+      const l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', 0); l.setAttribute('y1', r * cell);
+      l.setAttribute('x2', cols * cell); l.setAttribute('y2', r * cell);
+      grid.appendChild(l);
+    }
+    // posiciones canónicas (x talón→dedos, y medial→lateral) — mismas que POS en el notebook
+    const POS = [[.08,.30],[.08,.65],[.22,.30],[.22,.72],[.42,.38],[.40,.60],[.50,.22],[.38,.82],
+                 [.72,.15],[.70,.32],[.69,.48],[.70,.64],[.72,.84],[.92,.19],[.90,.42],[.90,.63]];
+    const dots = document.getElementById('dots'), labels = document.getElementById('dotlabels');
+    POS.forEach(([x, y], i) => {
+      const cx = y * cols * cell, cy = x * rows * cell;
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', 9);
+      dots.appendChild(c);
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', cx); t.setAttribute('y', cy + 4);
+      t.textContent = i + 1;
+      labels.appendChild(t);
+    });
+  })();
+
+  // 32 chips de sujetos: fold de ejemplo S07 (test) con val S04, S13, S17
+  (function () {
+    const cont = document.getElementById('folds');
+    for (let i = 1; i <= 32; i++) {
+      const d = document.createElement('div');
+      const s = 'S' + String(i).padStart(2, '0');
+      d.className = 'fold' + (s === 'S07' ? ' test' : (['S04','S13','S17'].includes(s) ? ' val' : ''));
+      d.textContent = s;
+      cont.appendChild(d);
+    }
+  })();
+
+  // stack de 7 planos (canales) para el esquema del tensor
+  (function () {
+    const NS = 'http://www.w3.org/2000/svg';
+    const g = document.getElementById('planes');
+    for (let i = 6; i >= 1; i--) {
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', 80 + i * 7); r.setAttribute('y', 60 - i * 7);
+      r.setAttribute('width', 400); r.setAttribute('height', 300);
+      r.setAttribute('style', 'fill:none;stroke:var(--border);stroke-width:1');
+      g.appendChild(r);
+    }
+  })();
+</script>
+<script src="assets/runtime.js"></script>
+</body></html>

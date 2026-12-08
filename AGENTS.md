@@ -21,6 +21,7 @@ HUMAPS_donnees/     ← crudos locales (Pressure/insoles.csv, Events/classif.csv
 salidas.dvc /
 graficos.dvc        ← punteros DVC en la raíz; remote `mydrive` (gdrive) como default en .dvc/config
 docs/               ← PDFs del curso (no versionados)
+presentacion/       ← deck HTML de la fase 1 (index.html, offline, guion en modo presentador) + README
 ```
 
 ## Entornos (importante)
