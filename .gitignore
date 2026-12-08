@@ -6,5 +6,6 @@ HUMAPS_donnees/
 /salidas
 /docs
 /graficos
+notebooks/__pycache__/
 
 .dvc/config.local
